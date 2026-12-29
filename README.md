@@ -18,16 +18,16 @@ My working hypothesis borrows a metaphor from machine learning: familiar input i
 
 - **Narrow, enjoyable input first.** Revisit a familiar piece of speech until its meaning and rhythm are easier to follow. Choose material you actually want to hear again.
 - **Listen, then repeat.** Hear a complete sentence or meaningful utterance and reproduce its rhythm, stress and sounds. You can show the text at first, then hide it. This is repeat-after (also called echo practice), not necessarily simultaneous shadowing.
-- **Cover the whole material, not perfection on one sentence.** Start with about three attempts per sentence; if you are roughly keeping up, move on. Do not get stuck polishing a single difficult line. Return on later passes.
+- **Cover the whole material, not perfection on one sentence.** In my current routine I try each sentence exactly three times and move on even when I cannot keep up. Do not get stuck polishing a single difficult line. Return on later passes.
 - **Consistency over intensity.** Short sessions you can repeat are preferable to exhausting yourself in one session. If tired, return to easier listening or rest.
 - **Measure the process, not an imaginary fluency score.** Playback counts, speed, stopping and listening time are signals to investigate. They do not measure your pronunciation or language proficiency. Test transfer with unfamiliar material and real conversations.
 
-I have used the workflow on personal English practice materials and iteratively improved the segmentation and player. I have not completed a controlled learning experiment or established that this method generalizes to spontaneous conversation. The three-repeat and roughly 80% heuristics are my practical choices, not validated universal thresholds. Related research: [Hamada (2009), shadowing and listening](https://doi.org/10.11431/secondlanguage.8.0_27); [Hamada (2016), who benefits from shadowing?](https://eric.ed.gov/?id=EJ1084744). They are background, not validation of Loop.
+I have used the workflow on personal English practice materials and iteratively improved the segmentation and player. I have not completed a controlled learning experiment or established that this method generalizes to spontaneous conversation. Three repeats and prioritizing coverage are my practical choices, not validated universal thresholds. Related research: [Hamada (2009), shadowing and listening](https://doi.org/10.11431/secondlanguage.8.0_27); [Hamada (2016), who benefits from shadowing?](https://eric.ed.gov/?id=EJ1084744). They are background, not validation of Loop.
 
 ## The workflow
 
 ```text
-Your media + reviewed English transcript/SRT
+Your media (+ optional reviewed English transcript/SRT)
   -> local Whisper word timestamps
   -> rule-based sentence draft
   -> AI reviews sentence boundaries against context
@@ -65,7 +65,22 @@ Choose one, install it separately, and use your own account or API credentials. 
 - **OpenCode:** [provider setup](https://opencode.ai/docs/providers/). Start `opencode`, run `/connect` to connect your provider with your own credentials, and `/models` to select a model.
 - Another terminal coding agent can work if it can read and edit local files and run the commands. Review the permissions it requests. Never paste API keys into project files, prompts, or Git commits. Provider usage may incur charges; only send material that you are authorized to share with that provider.
 
-## Quick start
+## Quick start — one video, one request
+
+After installation, start Claude Code or OpenCode in this repository and say:
+
+> Prepare "/path/to/my-video.mp4" as a Loop lesson. Follow AGENTS.md, run the entire workflow, and give me the ready-to-play lesson.
+
+No subtitle file is required. A checked English SRT is optional and preferred when available. The agent runs the following stages for you, including reviewing the transcript and sentence boundaries; routine steps do not require manual confirmation:
+
+- `python loop.py prepare "/path/to/my-video.mp4" work/my-lesson` — extract audio, local Whisper word times, source English SRT (or a provisional Whisper SRT), draft sentence list. A matching sibling `my-video.en.srt` is detected automatically; alternatively supply `--srt`.
+- AI reviews the draft in context, preserves every source word and writes `work/my-lesson/sentences.md`.
+- `python loop.py finish work/my-lesson` — validates word order, cuts MP3s, creates the clip index, English study SRT and transcript. The agent adds vocabulary notes, optional same-timeline translated subtitles and uncertainty notes.
+- `python loop.py play work/my-lesson` — start practice; `python loop.py stats work/my-lesson` after practice.
+
+The agent carries out all stages from one request; the Python entry point alone does not call a language-model API. The host may still ask for execution permissions. Whisper-only source text and acoustic quality are not guaranteed; the agent flags uncertainties instead of silently inventing corrections. Use a new work directory for each lesson.
+
+### Manual / advanced workflow
 
 Put media and a matching, reviewed English SRT in your own local work directory. Use a new directory for each video and segmentation version. All examples assume you are in the Loop repo root, with the venv active, and use media you have permission to process.
 
@@ -126,6 +141,7 @@ These SRT files share a timeline. Review them by ear; if the repaired English cu
 
 ## Project structure & contribution
 
+- `loop.py`: lesson preparation, finalization, playback and statistics entry point.
 - `tools/`: transcription, alignment, draft splitting, validation, final cutting, player and analysis.
 - `AGENTS.md` and `prompts/`: guidance for terminal AI.
 - `tests/`: synthetic smoke test (no proprietary media or API calls).

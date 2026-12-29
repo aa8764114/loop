@@ -59,3 +59,31 @@ with tempfile.TemporaryDirectory() as tmp:
         {"event":"complete","idx":1,"dur_s":1.5},{"event":"loop_end","dur_s":2}]))
     run("analyze_shadow_log.py",log)
 print("PASS: synthetic segmentation, subtitle generation, validation, cutting, player index and log analysis")
+
+# Test the single-media entry point without requiring a real Whisper download.
+with tempfile.TemporaryDirectory() as tmp:
+    import shutil
+    import uuid
+    d = Path(tmp)
+    media = d/"speech.wav"
+    subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","anullsrc=r=44100:cl=mono","-t","5",str(media)],check=True)
+    words = d/"words.json"
+    words.write_text(json.dumps([{"text": w, "start": t, "end": t+.28}
+        for w,t in zip("I like quiet mornings. Let's practice again today.".split(),
+                        [.2,.55,.9,1.25,2.2,2.6,3.0,3.4])]))
+    lesson = ROOT/"work"/("test-"+uuid.uuid4().hex)
+    def loop(*args):
+        subprocess.run([sys.executable,str(ROOT/"loop.py"),*map(str,args)],check=True)
+    try:
+        loop("prepare",media,lesson,"--words",words)
+        assert (lesson/"source.en.srt").exists()
+        assert (lesson/"draft/index.md").exists()
+        (lesson/"sentences.md").write_text("001 | | I like quiet mornings.\n002 | | Let's practice again today.\n",encoding="utf-8")
+        loop("finish",lesson)
+        assert len(list((lesson/"clips").glob("*.mp3")))==2
+        assert (lesson/"transcript.md").exists()
+        assert (lesson/"study.en.srt").exists()
+        print("PASS: media-only preparation and lesson finish with synthetic word timestamps")
+    finally:
+        if lesson.exists():
+            shutil.rmtree(lesson)
