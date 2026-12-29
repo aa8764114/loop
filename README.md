@@ -2,6 +2,8 @@
 
 [繁體中文](README.zh-TW.md) · English · [日本語](README.ja.md)
 
+**[Full pipeline: Step 1–12](WORKFLOW.md)**
+
 **Listen. Repeat. Move on. Loop.**
 
 Loop is an AI-assisted, terminal-first repeat-after toolkit for language learners. It turns speech from media you are permitted to use into meaningful, sentence-sized clips, then lets you practice them in multiple passes without constantly managing the player.
